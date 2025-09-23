@@ -1500,16 +1500,24 @@ recipes = {
 
 def get_condiment():
     """Get condiment input from user."""
-    return input("Enter a condiment (e.g., mustard, ketchup): ").strip().lower()
+    return input("Enter condiment(s) separated by commas (e.g., mustard, ketchup): ").strip().lower()
 
-def find_recipes(condiment):
-    """Find recipes for the given condiment."""
-    return recipes.get(condiment, [])
+def find_recipes(condiments):
+    """Find recipes for the given list of condiments."""
+    combined_recipes = []
+    unknown_condiments = []
+    for condiment in condiments:
+        condiment = condiment.strip()
+        if condiment in recipes:
+            combined_recipes.extend(recipes[condiment])
+        else:
+            unknown_condiments.append(condiment)
+    return combined_recipes, unknown_condiments
 
 def display_recipes(recipes_list):
     """Display the recipes."""
     if not recipes_list:
-        print("No recipes found for that condiment. Try another one.")
+        print("No recipes found for the given condiments. Try another one.")
         return
     for recipe in recipes_list:
         print(f"\nRecipe: {recipe['name']}")
@@ -1527,17 +1535,608 @@ def main():
     print("Type 'exit' or 'quit' to stop.")
     try:
         while True:
-            condiment = input("Enter a condiment (e.g., mustard, ketchup): ").strip().lower()
-            if not condiment:
-                print("Please enter a condiment.")
+            user_input = input("Enter condiment(s) separated by commas (e.g., mustard, ketchup): ").strip().lower()
+            if not user_input:
+                print("Please enter at least one condiment.")
                 continue
-            if condiment in ['exit', 'quit']:
+            if user_input in ['exit', 'quit']:
                 print("Goodbye!")
                 break
-            recs = find_recipes(condiment)
+            condiments = [c.strip() for c in user_input.split(',')]
+            recs, unknowns = find_recipes(condiments)
             display_recipes(recs)
+            if unknowns:
+                print("\nNo recipes found for these condiments: " + ", ".join(unknowns))
+                print("Try different condiments or check spelling.")
     except KeyboardInterrupt:
         print("\nGoodbye!")
 
 if __name__ == "__main__":
     main()
+
+# Additional recipes added for more condiments
+recipes.update({
+    "tahini": [
+        {
+            "name": "Tahini Dressing",
+            "ingredients": [
+                "1/4 cup tahini",
+                "2 tablespoons lemon juice",
+                "1 clove garlic, minced",
+                "2 tablespoons water",
+                "Salt to taste"
+            ],
+            "instructions": [
+                "Whisk all ingredients until smooth.",
+                "Add more water if needed.",
+                "Use as salad dressing or dip."
+            ]
+        }
+    ],
+    "pesto": [
+        {
+            "name": "Classic Pesto Pasta",
+            "ingredients": [
+                "2 cups fresh basil leaves",
+                "1/2 cup pine nuts",
+                "1/2 cup grated Parmesan",
+                "2 cloves garlic",
+                "1/2 cup olive oil",
+                "Salt and pepper"
+            ],
+            "instructions": [
+                "Blend basil, pine nuts, Parmesan, garlic.",
+                "Slowly add olive oil while blending.",
+                "Season with salt and pepper.",
+                "Toss with cooked pasta."
+            ]
+        }
+    ],
+    "chipotle sauce": [
+        {
+            "name": "Chipotle Mayo",
+            "ingredients": [
+                "1/2 cup mayonnaise",
+                "2 tablespoons chipotle peppers in adobo",
+                "1 tablespoon lime juice",
+                "Salt to taste"
+            ],
+            "instructions": [
+                "Blend all ingredients until smooth.",
+                "Use as sandwich spread or dip."
+            ]
+        }
+    ],
+    "ranch dressing": [
+        {
+            "name": "Ranch Chicken Salad",
+            "ingredients": [
+                "2 cups cooked chicken, shredded",
+                "1/2 cup ranch dressing",
+                "1 celery stalk, chopped",
+                "1/4 cup grapes, halved",
+                "1/4 cup almonds, chopped",
+                "Salt and pepper"
+            ],
+            "instructions": [
+                "Mix chicken, ranch, celery, grapes, almonds.",
+                "Season with salt and pepper.",
+                "Chill for 30 minutes.",
+                "Serve on lettuce leaves."
+            ]
+        },
+        {
+            "name": "Ranch Potato Salad",
+            "ingredients": [
+                "4 potatoes, boiled and cubed",
+                "1/2 cup ranch dressing",
+                "2 tablespoons mustard",
+                "1/4 cup celery, chopped",
+                "1/4 cup onion, chopped",
+                "2 hard-boiled eggs, chopped"
+            ],
+            "instructions": [
+                "Mix potatoes, ranch, mustard, celery, onion, eggs.",
+                "Chill overnight.",
+                "Stir before serving.",
+                "Perfect picnic food."
+            ]
+        },
+        {
+            "name": "Ranch Dip",
+            "ingredients": [
+                "1 cup sour cream",
+                "1/2 cup ranch dressing",
+                "1 teaspoon garlic powder",
+                "1 teaspoon onion powder",
+                "1 teaspoon dill weed"
+            ],
+            "instructions": [
+                "Mix all ingredients.",
+                "Chill for 1 hour.",
+                "Serve with veggies or chips.",
+                "Great for parties."
+            ]
+        },
+        {
+            "name": "Ranch Pizza",
+            "ingredients": [
+                "Pizza dough",
+                "1/2 cup ranch dressing",
+                "2 cups mozzarella cheese",
+                "1 cup cooked chicken",
+                "1/2 cup bacon, crumbled"
+            ],
+            "instructions": [
+                "Roll out dough.",
+                "Spread ranch on dough.",
+                "Add cheese, chicken, bacon.",
+                "Bake at 425°F for 15 minutes.",
+                "Slice and serve."
+            ]
+        },
+        {
+            "name": "Ranch Coleslaw",
+            "ingredients": [
+                "4 cups cabbage, shredded",
+                "1 carrot, shredded",
+                "1/2 cup ranch dressing",
+                "2 tablespoons vinegar",
+                "1 tablespoon sugar"
+            ],
+            "instructions": [
+                "Mix cabbage and carrot.",
+                "Whisk ranch, vinegar, sugar.",
+                "Toss with vegetables.",
+                "Chill 1 hour.",
+                "Serve with barbecue."
+            ]
+        }
+    ],
+    "blue cheese dressing": [
+        {
+            "name": "Blue Cheese Buffalo Wings",
+            "ingredients": [
+                "2 pounds chicken wings",
+                "1/2 cup hot sauce",
+                "1/4 cup butter",
+                "1/2 cup blue cheese dressing",
+                "Celery sticks"
+            ],
+            "instructions": [
+                "Bake wings at 425°F for 45 minutes.",
+                "Mix hot sauce and butter.",
+                "Toss wings in sauce.",
+                "Serve with blue cheese dressing and celery."
+            ]
+        },
+        {
+            "name": "Blue Cheese Salad",
+            "ingredients": [
+                "Mixed greens",
+                "1/2 cup blue cheese dressing",
+                "1/4 cup blue cheese crumbles",
+                "1/4 cup walnuts",
+                "1 pear, sliced"
+            ],
+            "instructions": [
+                "Arrange greens on plate.",
+                "Drizzle with dressing.",
+                "Top with cheese, walnuts, pear.",
+                "Toss lightly.",
+                "Serve immediately."
+            ]
+        },
+        {
+            "name": "Blue Cheese Burgers",
+            "ingredients": [
+                "1 pound ground beef",
+                "1/4 cup blue cheese dressing",
+                "1/4 cup blue cheese crumbles",
+                "Buns",
+                "Lettuce, tomato"
+            ],
+            "instructions": [
+                "Mix beef with dressing and crumbles.",
+                "Form patties.",
+                "Grill 4-5 minutes per side.",
+                "Assemble on buns with toppings.",
+                "Serve hot."
+            ]
+        },
+        {
+            "name": "Blue Cheese Dip",
+            "ingredients": [
+                "1 cup sour cream",
+                "1/2 cup blue cheese dressing",
+                "1/4 cup blue cheese crumbles",
+                "1 teaspoon garlic powder",
+                "Chives"
+            ],
+            "instructions": [
+                "Mix sour cream, dressing, crumbles, garlic.",
+                "Chill 1 hour.",
+                "Garnish with chives.",
+                "Serve with wings or veggies."
+            ]
+        },
+        {
+            "name": "Blue Cheese Steak Salad",
+            "ingredients": [
+                "Steak, grilled and sliced",
+                "Mixed greens",
+                "1/2 cup blue cheese dressing",
+                "1/4 cup blue cheese crumbles",
+                "Cherry tomatoes"
+            ],
+            "instructions": [
+                "Arrange greens, steak, tomatoes.",
+                "Drizzle with dressing.",
+                "Top with crumbles.",
+                "Toss and serve.",
+                "Enjoy as main dish."
+            ]
+        }
+    ],
+    "thousand island dressing": [
+        {
+            "name": "Thousand Island Salad",
+            "ingredients": [
+                "Mixed greens",
+                "1/2 cup thousand island dressing",
+                "1/4 cup cherry tomatoes",
+                "1/4 cup cucumber, sliced",
+                "1/4 cup red onion, sliced",
+                "Hard-boiled eggs"
+            ],
+            "instructions": [
+                "Arrange greens on plate.",
+                "Add tomatoes, cucumber, onion, eggs.",
+                "Drizzle with dressing.",
+                "Toss and serve.",
+                "Classic salad."
+            ]
+        },
+        {
+            "name": "Thousand Island Dip",
+            "ingredients": [
+                "1 cup sour cream",
+                "1/2 cup thousand island dressing",
+                "1 teaspoon paprika",
+                "1 teaspoon onion powder",
+                "Chives"
+            ],
+            "instructions": [
+                "Mix sour cream and dressing.",
+                "Add paprika and onion powder.",
+                "Chill 1 hour.",
+                "Garnish with chives.",
+                "Serve with chips."
+            ]
+        },
+        {
+            "name": "Thousand Island Burgers",
+            "ingredients": [
+                "1 pound ground beef",
+                "1/4 cup thousand island dressing",
+                "Buns",
+                "Lettuce, tomato, onion",
+                "Cheese slices"
+            ],
+            "instructions": [
+                "Mix beef with dressing.",
+                "Form patties.",
+                "Grill 4-5 minutes per side.",
+                "Add cheese.",
+                "Assemble on buns with toppings."
+            ]
+        },
+        {
+            "name": "Thousand Island Chicken",
+            "ingredients": [
+                "4 chicken breasts",
+                "1/2 cup thousand island dressing",
+                "1 tablespoon mustard",
+                "1 teaspoon garlic powder",
+                "Salt and pepper"
+            ],
+            "instructions": [
+                "Mix dressing, mustard, garlic, salt, pepper.",
+                "Marinate chicken 30 minutes.",
+                "Bake at 375°F for 25 minutes.",
+                "Serve with sides."
+            ]
+        },
+        {
+            "name": "Thousand Island Coleslaw",
+            "ingredients": [
+                "4 cups cabbage, shredded",
+                "1 carrot, shredded",
+                "1/2 cup thousand island dressing",
+                "2 tablespoons vinegar",
+                "1 tablespoon sugar"
+            ],
+            "instructions": [
+                "Mix cabbage and carrot.",
+                "Whisk dressing, vinegar, sugar.",
+                "Toss with vegetables.",
+                "Chill 1 hour.",
+                "Serve cold."
+            ]
+        }
+    ],
+    "italian dressing": [
+        {
+            "name": "Italian Salad",
+            "ingredients": [
+                "Mixed greens",
+                "1/2 cup italian dressing",
+                "Cherry tomatoes",
+                "Cucumber, sliced",
+                "Red onion, sliced",
+                "Parmesan cheese"
+            ],
+            "instructions": [
+                "Arrange greens on plate.",
+                "Add tomatoes, cucumber, onion.",
+                "Drizzle with dressing.",
+                "Top with parmesan.",
+                "Toss and serve."
+            ]
+        },
+        {
+            "name": "Italian Pasta Salad",
+            "ingredients": [
+                "2 cups cooked pasta",
+                "1/2 cup italian dressing",
+                "1/4 cup olives",
+                "1/4 cup pepperoni",
+                "1/4 cup mozzarella, cubed",
+                "Basil"
+            ],
+            "instructions": [
+                "Mix pasta with dressing.",
+                "Add olives, pepperoni, mozzarella.",
+                "Toss and chill.",
+                "Garnish with basil.",
+                "Serve cold."
+            ]
+        },
+        {
+            "name": "Italian Chicken",
+            "ingredients": [
+                "4 chicken breasts",
+                "1/2 cup italian dressing",
+                "1 teaspoon oregano",
+                "1 teaspoon basil",
+                "Salt and pepper"
+            ],
+            "instructions": [
+                "Marinate chicken in dressing, oregano, basil.",
+                "Grill or bake until cooked.",
+                "Slice and serve.",
+                "Great with pasta."
+            ]
+        },
+        {
+            "name": "Italian Dressing Dip",
+            "ingredients": [
+                "1 cup cream cheese",
+                "1/2 cup italian dressing",
+                "1 teaspoon garlic powder",
+                "1 teaspoon parsley",
+                "Breadsticks"
+            ],
+            "instructions": [
+                "Mix cream cheese and dressing.",
+                "Add garlic and parsley.",
+                "Chill 1 hour.",
+                "Serve with breadsticks."
+            ]
+        },
+        {
+            "name": "Italian Marinated Vegetables",
+            "ingredients": [
+                "Mixed vegetables (zucchini, bell peppers, mushrooms)",
+                "1/2 cup italian dressing",
+                "1 teaspoon rosemary",
+                "1 teaspoon thyme",
+                "Salt and pepper"
+            ],
+            "instructions": [
+                "Toss vegetables with dressing, herbs, salt, pepper.",
+                "Marinate 30 minutes.",
+                "Grill or roast.",
+                "Serve hot."
+            ]
+        }
+    ],
+    "french dressing": [
+        {
+            "name": "French Salad",
+            "ingredients": [
+                "Mixed greens",
+                "1/2 cup french dressing",
+                "1/4 cup croutons",
+                "1/4 cup parmesan",
+                "Cherry tomatoes",
+                "Cucumber"
+            ],
+            "instructions": [
+                "Arrange greens.",
+                "Add tomatoes, cucumber, croutons.",
+                "Drizzle with dressing.",
+                "Top with parmesan.",
+                "Toss and serve."
+            ]
+        },
+        {
+            "name": "French Potato Salad",
+            "ingredients": [
+                "4 potatoes, boiled and cubed",
+                "1/2 cup french dressing",
+                "1/4 cup celery, chopped",
+                "1/4 cup onion, chopped",
+                "2 hard-boiled eggs, chopped",
+                "Mustard"
+            ],
+            "instructions": [
+                "Mix potatoes with dressing.",
+                "Add celery, onion, eggs.",
+                "Stir in mustard.",
+                "Chill and serve."
+            ]
+        },
+        {
+            "name": "French Dip",
+            "ingredients": [
+                "1 cup sour cream",
+                "1/2 cup french dressing",
+                "1 teaspoon chives",
+                "1 teaspoon dill",
+                "Veggies or chips"
+            ],
+            "instructions": [
+                "Mix sour cream and dressing.",
+                "Add chives and dill.",
+                "Chill.",
+                "Serve as dip."
+            ]
+        },
+        {
+            "name": "French Chicken",
+            "ingredients": [
+                "4 chicken breasts",
+                "1/2 cup french dressing",
+                "1 tablespoon honey",
+                "1 teaspoon mustard",
+                "Salt and pepper"
+            ],
+            "instructions": [
+                "Mix dressing, honey, mustard.",
+                "Marinate chicken.",
+                "Bake at 375°F for 25 minutes.",
+                "Serve with salad."
+            ]
+        },
+        {
+            "name": "French Coleslaw",
+            "ingredients": [
+                "4 cups cabbage, shredded",
+                "1 carrot, shredded",
+                "1/2 cup french dressing",
+                "2 tablespoons vinegar",
+                "1 tablespoon sugar"
+            ],
+            "instructions": [
+                "Mix cabbage and carrot.",
+                "Whisk dressing, vinegar, sugar.",
+                "Toss.",
+                "Chill 1 hour.",
+                "Serve."
+            ]
+        }
+    ],
+    "caesar dressing": [
+        {
+            "name": "Caesar Salad",
+            "ingredients": [
+                "Romaine lettuce",
+                "1/2 cup caesar dressing",
+                "1/4 cup parmesan",
+                "Croutons",
+                "Anchovies optional",
+                "Lemon"
+            ],
+            "instructions": [
+                "Chop lettuce.",
+                "Toss with dressing.",
+                "Add parmesan and croutons.",
+                "Squeeze lemon.",
+                "Serve."
+            ]
+        },
+        {
+            "name": "Caesar Chicken",
+            "ingredients": [
+                "4 chicken breasts",
+                "1/2 cup caesar dressing",
+                "1 teaspoon garlic",
+                "1 teaspoon parmesan",
+                "Salt and pepper"
+            ],
+            "instructions": [
+                "Marinate chicken in dressing, garlic, parmesan.",
+                "Grill or bake.",
+                "Slice and serve.",
+                "With salad."
+            ]
+        },
+        {
+            "name": "Caesar Dip",
+            "ingredients": [
+                "1 cup sour cream",
+                "1/2 cup caesar dressing",
+                "1 teaspoon garlic powder",
+                "Parmesan",
+                "Chives"
+            ],
+            "instructions": [
+                "Mix sour cream and dressing.",
+                "Add garlic and parmesan.",
+                "Chill.",
+                "Garnish with chives.",
+                "Serve with bread."
+            ]
+        },
+        {
+            "name": "Caesar Pizza",
+            "ingredients": [
+                "Pizza dough",
+                "1/2 cup caesar dressing",
+                "2 cups mozzarella",
+                "Grilled chicken",
+                "Parmesan"
+            ],
+            "instructions": [
+                "Roll dough.",
+                "Spread dressing.",
+                "Add cheese and chicken.",
+                "Bake at 425°F.",
+                "Top with parmesan."
+            ]
+        },
+        {
+            "name": "Caesar Wrap",
+            "ingredients": [
+                "Tortillas",
+                "Grilled chicken",
+                "Romaine",
+                "Caesar dressing",
+                "Parmesan",
+                "Croutons"
+            ],
+            "instructions": [
+                "Fill tortillas with chicken, romaine, dressing, parmesan, croutons.",
+                "Roll up.",
+                "Cut and serve.",
+                "Quick lunch."
+            ]
+        }
+    ],
+    "vinaigrette": [
+        {
+            "name": "Vinaigrette Salad",
+            "ingredients": [
+                "Mixed greens",
+                "1/2 cup vinaigrette",
+                "Cherry tomatoes",
+                "Cucumber",
+                "Red onion",
+                "Feta"
+            ],
+            "instructions": [
+                "Arrange greens.",
+                "Add veggies.",
+                "Drizzle vinaigrette.",
+                "Top with feta.",
