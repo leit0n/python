@@ -1554,7 +1554,7 @@ def main():
 if __name__ == "__main__":
     main()
 
-# Additional recipes added for more condiments
+# Additional recipes added for more condiments and meats
 recipes.update({
     "tahini": [
         {
@@ -2140,3 +2140,120 @@ recipes.update({
                 "Add veggies.",
                 "Drizzle vinaigrette.",
                 "Top with feta.",
+                "Toss and serve."
+            ]
+        }
+    ],
+    "chicken": [
+        {
+            "name": "Grilled Chicken",
+            "ingredients": [
+                "4 chicken breasts",
+                "2 tablespoons olive oil",
+                "1 teaspoon garlic powder",
+                "1 teaspoon paprika",
+                "Salt and pepper to taste"
+            ],
+            "instructions": [
+                "Preheat grill to medium-high.",
+                "Mix oil, garlic, paprika, salt, pepper.",
+                "Brush on chicken.",
+                "Grill 6-7 minutes per side.",
+                "Rest 5 minutes.",
+                "Serve."
+            ]
+        },
+        {
+            "name": "Chicken Stir-Fry",
+            "ingredients": [
+                "1 pound chicken breast, sliced",
+                "2 cups mixed vegetables",
+                "2 tablespoons soy sauce",
+                "1 tablespoon oil",
+                "1 clove garlic, minced"
+            ],
+            "instructions": [
+                "Heat oil in wok.",
+                "Add garlic, stir.",
+                "Add chicken, cook until browned.",
+                "Add vegetables, soy sauce.",
+                "Stir-fry 5 minutes.",
+                "Serve hot."
+            ]
+        }
+    ],
+    "beef": [
+        {
+            "name": "Beef Stir-Fry",
+            "ingredients": [
+                "1 pound beef strips",
+                "2 cups broccoli",
+                "1 bell pepper, sliced",
+                "2 tablespoons soy sauce",
+                "1 tablespoon oil"
+            ],
+            "instructions": [
+                "Heat oil in pan.",
+                "Add beef, cook until browned.",
+                "Add vegetables, soy sauce.",
+                "Stir-fry 5 minutes.",
+                "Serve with rice."
+            ]
+        }
+    ],
+    "pork": [
+        {
+            "name": "Pork Chops",
+            "ingredients": [
+                "4 pork chops",
+                "2 tablespoons oil",
+                "1 teaspoon thyme",
+                "Salt and pepper"
+            ],
+            "instructions": [
+                "Heat oil in pan.",
+                "Season chops with thyme, salt, pepper.",
+                "Cook 4-5 minutes per side.",
+                "Rest 5 minutes.",
+                "Serve."
+            ]
+        }
+    ],
+    "fish": [
+        {
+            "name": "Baked Salmon",
+            "ingredients": [
+                "4 salmon fillets",
+                "2 tablespoons olive oil",
+                "1 lemon, sliced",
+                "Salt and pepper"
+            ],
+            "instructions": [
+                "Preheat oven to 400°F.",
+                "Place salmon on baking sheet.",
+                "Drizzle with oil, season.",
+                "Top with lemon slices.",
+                "Bake 12-15 minutes.",
+                "Serve."
+            ]
+        }
+    ],
+    "turkey": [
+        {
+            "name": "Turkey Burgers",
+            "ingredients": [
+                "1 pound ground turkey",
+                "1 egg",
+                "1/4 cup breadcrumbs",
+                "Salt and pepper",
+                "Buns"
+            ],
+            "instructions": [
+                "Mix turkey, egg, breadcrumbs, salt, pepper.",
+                "Form patties.",
+                "Grill 5 minutes per side.",
+                "Serve on buns."
+            ]
+        }
+    ]
+})

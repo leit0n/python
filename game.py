@@ -41,7 +41,7 @@ while True:
     for produto in lista:
         print(produto)
     print("\nDigite 'q' para sair ou continue adicionando itens...")
-
+ 
 
 
 

@@ -18,5 +18,4 @@ def ImprimeSquencia(n):
     return sequencia
 
 
-print(ImprimeSquencia(10))
-        
+print(ImprimeSquencia(10)) 

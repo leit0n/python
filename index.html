@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slot Machine Game</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+            overflow-x: hidden;
+        }
+        h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .game-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+        }
+        .balance {
+            font-size: 1.5em;
+            margin: 20px 0;
+        }
+        .bet-section {
+            margin: 20px 0;
+        }
+        input[type="number"] {
+            padding: 10px;
+            font-size: 1em;
+            border: none;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 1em;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #ff5252;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .reels {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        .reel {
+            width: 100px;
+            height: 100px;
+            background: white;
+            color: black;
+            font-size: 3em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 10px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            transition: transform 0.5s ease-in-out;
+        }
+        .reel.spinning {
+            animation: spin 0.5s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .message {
+            font-size: 1.2em;
+            margin: 20px 0;
+            min-height: 30px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎰 Slot Machine 🎰</h1>
+    <div class="game-container">
+        <div class="balance">Balance: $<span id="balance">100000000</span></div>
+        <div class="bet-section">
+            <input type="number" id="bet" placeholder="Enter bet" min="1">
+            <button id="spinBtn">Spin</button>
+        </div>
+        <div class="reels">
+            <div class="reel" id="reel1">🍒</div>
+            <div class="reel" id="reel2">🍒</div>
+            <div class="reel" id="reel3">🍒</div>
+        </div>
+        <div class="message" id="message"></div>
+    </div>
+
+    <script>
+        const symbols = ['🍒', '🍋', '🍊', '🍇', '🔔', '⭐'];
+        let balance = 100000000;
+        const balanceEl = document.getElementById('balance');
+        const betEl = document.getElementById('bet');
+        const spinBtn = document.getElementById('spinBtn');
+        const reel1 = document.getElementById('reel1');
+        const reel2 = document.getElementById('reel2');
+        const reel3 = document.getElementById('reel3');
+        const messageEl = document.getElementById('message');
+
+        function spinReels() {
+            return [symbols[Math.floor(Math.random() * symbols.length)],
+                    symbols[Math.floor(Math.random() * symbols.length)],
+                    symbols[Math.floor(Math.random() * symbols.length)]];
+        }
+
+        function checkWin(spinResult, bet) {
+            if (spinResult[0] === spinResult[1] && spinResult[1] === spinResult[2]) {
+                return [true, bet * 10]; // Jackpot
+            } else if (spinResult[0] === spinResult[1] || spinResult[1] === spinResult[2] || spinResult[0] === spinResult[2]) {
+                return [true, bet * 2]; // Partial win
+            } else {
+                return [false, 0];
+            }
+        }
+
+        function updateReels(spinResult) {
+            reel1.textContent = spinResult[0];
+            reel2.textContent = spinResult[1];
+            reel3.textContent = spinResult[2];
+        }
+
+        spinBtn.addEventListener('click', () => {
+            const bet = parseInt(betEl.value);
+            if (isNaN(bet) || bet <= 0 || bet > balance) {
+                messageEl.textContent = 'Invalid bet. Enter a valid amount.';
+                return;
+            }
+            balance -= bet;
+            balanceEl.textContent = balance;
+            messageEl.textContent = 'Spinning...';
+
+            // Animate reels
+            reel1.classList.add('spinning');
+            reel2.classList.add('spinning');
+            reel3.classList.add('spinning');
+
+            setTimeout(() => {
+                reel1.classList.remove('spinning');
+                reel2.classList.remove('spinning');
+                reel3.classList.remove('spinning');
+
+                const spinResult = spinReels();
+                updateReels(spinResult);
+
+                const [isWin, payout] = checkWin(spinResult, bet);
+                if (isWin) {
+                    balance += payout;
+                    balanceEl.textContent = balance;
+                    messageEl.textContent = `Congratulations! You won $${payout}!`;
+                } else {
+                    messageEl.textContent = 'Sorry, no win this time.';
+                }
+
+                if (balance <= 0) {
+                    spinBtn.disabled = true;
+                    messageEl.textContent = "You're out of money! Game over.";
+                }
+            }, 1000); // 1 second spin animation
+        });
+
+        // Initialize
+        updateReels(symbols.slice(0, 3)); // Start with first three symbols
+    </script>
+</body>
+</html>
