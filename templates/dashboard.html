@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        }
+        .header h1 {
+            color: white;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .logout-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+        .logout-btn:hover {
+            background: #ff3742;
+            transform: translateY(-2px);
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(31, 38, 135, 0.5);
+        }
+        .card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        .card i {
+            font-size: 2em;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: scale(1.05);
+        }
+        .logs, .alerts {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .log-item, .alert-item {
+            background: #f8f9fa;
+            margin: 5px 0;
+            padding: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .alert-high { border-left-color: #ff4757; }
+        .alert-medium { border-left-color: #ffa502; }
+        .alert-low { border-left-color: #7bed9f; }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 15px;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: black;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-shield-alt"></i> Security Dashboard</h1>
+            <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+        <div class="dashboard-grid">
+            <div class="card">
+                <i class="fas fa-list"></i>
+                <h2>Activity Logs</h2>
+                <div class="logs" id="logs"></div>
+                <button class="btn" onclick="refreshLogs()"><i class="fas fa-sync"></i> Refresh</button>
+            </div>
+            <div class="card">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h2>Security Alerts</h2>
+                <div class="alerts" id="alerts"></div>
+                <button class="btn" onclick="refreshAlerts()"><i class="fas fa-sync"></i> Refresh</button>
+            </div>
+            <div class="card">
+                <i class="fas fa-users"></i>
+                <h2>User Management</h2>
+                <button class="btn" onclick="showUsers()"><i class="fas fa-eye"></i> View Users</button>
+                <button class="btn" onclick="showAddUserModal()"><i class="fas fa-plus"></i> Add User</button>
+            </div>
+            <div class="card">
+                <i class="fas fa-cog"></i>
+                <h2>System Settings</h2>
+                <button class="btn" onclick="logAction('settings_accessed', 'Accessed system settings')"><i class="fas fa-wrench"></i> Access Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="usersModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('usersModal')">&times;</span>
+            <h2>Users</h2>
+            <div id="usersList"></div>
+        </div>
+    </div>
+
+    <div id="addUserModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addUserModal')">&times;</span>
+            <h2>Add New User</h2>
+            <input type="text" id="newUsername" placeholder="Username" required>
+            <input type="password" id="newPassword" placeholder="Password" required>
+            <select id="newRole">
+                <option value="user">User</option>
+                <option value="admin">Admin</option>
+            </select>
+            <button class="btn" onclick="addUser()">Add User</button>
+        </div>
+    </div>
+
+    <script>
+        async function fetchData(endpoint, elementId, processFunction) {
+            try {
+                const response = await fetch(endpoint);
+                const data = await response.json();
+                if (response.ok) {
+                    document.getElementById(elementId).innerHTML = data.map(processFunction).join('');
+                } else {
+                    document.getElementById(elementId).innerHTML = '<p>Error loading data</p>';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById(elementId).innerHTML = '<p>Error loading data</p>';
+            }
+        }
+
+        function processLog(log) {
+            return `<div class="log-item"><strong>${log.timestamp}</strong>: ${log.action} - ${log.details}</div>`;
+        }
+
+        function processAlert(alert) {
+            return `<div class="alert-item alert-${alert.severity.toLowerCase()}"><strong>${alert.timestamp}</strong> [${alert.type}]: ${alert.message}</div>`;
+        }
+
+        function processUser(user) {
+            return `<div class="log-item"><strong>${user.username}</strong> (${user.role})</div>`;
+        }
+
+        async function refreshLogs() {
+            await fetchData('/api/logs', 'logs', processLog);
+        }
+
+        async function refreshAlerts() {
+            await fetchData('/api/alerts', 'alerts', processAlert);
+        }
+
+        async function showUsers() {
+            await fetchData('/api/users', 'usersList', processUser);
+            document.getElementById('usersModal').style.display = 'block';
+        }
+
+        function showAddUserModal() {
+            document.getElementById('addUserModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        async function addUser() {
+            const username = document.getElementById('newUsername').value;
+            const password = document.getElementById('newPassword').value;
+            const role = document.getElementById('newRole').value;
+
+            try {
+                const response = await fetch('/api/users', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, role })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert('User added successfully');
+                    closeModal('addUserModal');
+                    showUsers();
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error adding user');
+            }
+        }
+
+        async function logAction(action, details) {
+            try {
+                await fetch('/api/log_action', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action, details })
+                });
+                alert('Action logged');
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        function logout() {
+            window.location.href = '/logout';
+        }
+
+        // Load data on page load
+        window.onload = function() {
+            refreshLogs();
+            refreshAlerts();
+        };
+    </script>
+</body>
+</html>
