@@ -28,6 +28,7 @@
             max-width: 400px;
             position: relative;
             overflow: hidden;
+            min-height: 450px;
         }
         .login-container::before {
             content: '';
@@ -115,6 +116,28 @@
         .login-btn:active {
             transform: translateY(0);
         }
+        .form-toggle {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        .toggle-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 5px;
+            margin: 0 5px;
+        }
+        .toggle-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        .toggle-btn:hover {
+            background: rgba(102, 126, 234, 0.3);
+        }
         .error-message {
             color: #ff4757;
             text-align: center;
@@ -163,9 +186,13 @@
         </div>
         <div class="login-header">
             <h1><i class="fas fa-lock"></i> Secure Access</h1>
-            <p>Enter your credentials to access the security system</p>
+            <p id="formTitle">Enter your credentials to access the security system</p>
+            <div class="form-toggle">
+                <button type="button" id="loginToggle" class="toggle-btn active">Login</button>
+                <button type="button" id="registerToggle" class="toggle-btn">Register</button>
+            </div>
         </div>
-        <form id="loginForm">
+        <form id="authForm">
             <div class="form-group">
                 <input type="text" id="username" required placeholder=" ">
                 <label for="username">Username</label>
@@ -195,15 +222,50 @@
             }
         }
 
-        // Login form submission
-        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+        let isLogin = true;
+
+        // Toggle between login and register
+        document.getElementById('loginToggle').addEventListener('click', function() {
+            isLogin = true;
+            updateForm();
+        });
+
+        document.getElementById('registerToggle').addEventListener('click', function() {
+            isLogin = false;
+            updateForm();
+        });
+
+        function updateForm() {
+            const formTitle = document.getElementById('formTitle');
+            const loginBtn = document.getElementById('loginToggle');
+            const registerBtn = document.getElementById('registerToggle');
+            const submitBtn = document.querySelector('.login-btn');
+
+            if (isLogin) {
+                formTitle.textContent = 'Enter your credentials to access the security system';
+                submitBtn.textContent = 'Login';
+                loginBtn.classList.add('active');
+                registerBtn.classList.remove('active');
+            } else {
+                formTitle.textContent = 'Create a new account to access the security system';
+                submitBtn.textContent = 'Register';
+                registerBtn.classList.add('active');
+                loginBtn.classList.remove('active');
+            }
+        }
+
+        // Form submission
+        document.getElementById('authForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             const username = document.getElementById('username').value;
             const password = document.getElementById('password').value;
             const errorMessage = document.getElementById('errorMessage');
 
+            const endpoint = isLogin ? '/login' : '/register';
+            const successMessage = isLogin ? 'Login successful' : 'Registration successful';
+
             try {
-                const response = await fetch('/login', {
+                const response = await fetch(endpoint, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -214,9 +276,21 @@
                 const result = await response.json();
 
                 if (result.success) {
-                    window.location.href = '/dashboard';
+                    if (isLogin) {
+                        window.location.href = '/dashboard';
+                    } else {
+                        errorMessage.textContent = result.message || successMessage;
+                        errorMessage.style.color = '#2ed573';
+                        // Switch back to login after successful registration
+                        setTimeout(() => {
+                            isLogin = true;
+                            updateForm();
+                            errorMessage.textContent = '';
+                            errorMessage.style.color = '#ff4757';
+                        }, 2000);
+                    }
                 } else {
-                    errorMessage.textContent = result.message || 'Login failed';
+                    errorMessage.textContent = result.message || (isLogin ? 'Login failed' : 'Registration failed');
                     // Shake animation
                     const container = document.querySelector('.login-container');
                     container.style.animation = 'shake 0.5s';

@@ -55,8 +55,33 @@ def login():
     if user:
         session['user_id'] = user[0]
         session['role'] = user[1]
+        # Log login action
+        log_action(user[0], 'login', f'User {username} logged in')
         return jsonify({'success': True})
     return jsonify({'success': False, 'message': 'Invalid credentials'})
+
+@app.route('/register', methods=['POST'])
+def register():
+    data = request.json
+    username = data.get('username')
+    password = data.get('password')
+    role = data.get('role', 'user')  # Default to user role
+    if not username or not password:
+        return jsonify({'success': False, 'message': 'Username and password are required'})
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    try:
+        c.execute("INSERT INTO users (username, password, role) VALUES (?, ?, ?)", (username, password, role))
+        conn.commit()
+        # Get the new user id
+        user_id = c.lastrowid
+        # Log registration
+        log_action(user_id, 'register', f'User {username} registered')
+        return jsonify({'success': True, 'message': 'Registration successful'})
+    except sqlite3.IntegrityError:
+        return jsonify({'success': False, 'message': 'Username already exists'})
+    finally:
+        conn.close()
 
 @app.route('/logout')
 def logout():
